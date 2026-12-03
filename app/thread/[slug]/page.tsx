@@ -15,7 +15,7 @@ import { AskStrip } from "../../../components/site/AskCard";
 import HowItWorksSection from "../../../components/site/HowItWorks";
 import ThreadViewBeacon from "../../../components/ThreadViewBeacon";
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 type Params = { slug: string };
 
