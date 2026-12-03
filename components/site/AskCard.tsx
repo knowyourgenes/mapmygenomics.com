@@ -19,12 +19,16 @@ export default function AskCard() {
         </div>
         <form
           className="inline-card__form"
+          // NOTE: there is no endpoint behind this form. Nothing is sent
+          // anywhere and the question is discarded. It used to show "Sent"
+          // regardless, which was untrue. Wire up a real route (see
+          // mygenesmap.in/app/api/submit/route.ts for the pattern) or
+          // remove the form.
           onSubmit={(e) => {
             e.preventDefault();
             if (!question.trim()) return;
             setSent(true);
-            setQuestion("");
-            window.setTimeout(() => setSent(false), 3000);
+            window.setTimeout(() => setSent(false), 6000);
           }}
         >
           <input
@@ -35,7 +39,7 @@ export default function AskCard() {
             aria-label="Your question"
           />
           <button type="submit">
-            {sent ? "Sent ✓" : "Send"}
+            {sent ? "Not connected yet" : "Send"}
             <ArrowRightIcon className="ico" />
           </button>
         </form>

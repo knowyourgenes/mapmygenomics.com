@@ -64,7 +64,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
       });
     }
 
-    const newCount = (question.viewCount ?? 0) + 1;
+    // Increment atomically server-side. The previous code read viewCount,
+    // added one in JS, then wrote it back, so two concurrent requests both
+    // read N and both wrote N+1, losing an increment. inc() has no such race.
     await client
       .transaction()
       .create({
@@ -74,10 +76,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
         fingerprint,
         createdAt: new Date().toISOString(),
       })
-      .patch(question._id, (p) => p.set({ viewCount: newCount }))
+      .patch(question._id, (p) => p.inc({ viewCount: 1 }))
       .commit();
 
-    return NextResponse.json({ count: newCount, counted: true });
+    // Optimistic value for this response only; the stored count is authoritative.
+    return NextResponse.json({ count: (question.viewCount ?? 0) + 1, counted: true });
   } catch (err) {
     console.error("[api/views]", err);
     return NextResponse.json({ error: "internal" }, { status: 500 });

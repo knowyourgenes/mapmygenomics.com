@@ -16,6 +16,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://mapmygenomics.com"),
   title:
     "MapMyGenomics · Questions about your genes, answered by people who think about them differently",
   description:
