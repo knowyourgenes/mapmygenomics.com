@@ -1,12 +1,18 @@
+import { Suspense } from "react";
 import Homepage from "../components/homepage";
+import HomepageFromUrl from "../components/homepageFromUrl";
 import { getFeedData } from "../sanity/fetch";
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+// No searchParams here: reading them would render this page on every request.
+// ?q= is read in the browser by HomepageFromUrl instead.
+export default async function Page() {
   const { questions, topics, trending } = await getFeedData();
-  const { q } = await searchParams;
+
   return (
-    <Homepage questions={questions} topics={topics} trending={trending} initialQuery={q ?? ""} />
+    <Suspense fallback={<Homepage questions={questions} topics={topics} trending={trending} />}>
+      <HomepageFromUrl questions={questions} topics={topics} trending={trending} />
+    </Suspense>
   );
 }
